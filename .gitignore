@@ -13,6 +13,10 @@ backup.vpn_client.config/
 # 配置文件（包含敏感信息）
 vpn_client.config
 vpnclient/lang.config
+# 本机个人 VPN 说明脚本（可能含凭据，勿提交）
+local-vpn-*.sh
+.env.local
+*.secrets.sh
 
 # IDE配置
 .vscode/
