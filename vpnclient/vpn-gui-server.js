@@ -331,11 +331,40 @@ server.listen(PORT, '127.0.0.1', () => {
 // 错误处理
 server.on('error', (error) => {
   if (error.code === 'EADDRINUSE') {
-    console.error(`端口 ${PORT} 已被占用，请关闭其他实例后重试`);
+    console.error(`\n❌ 错误: 端口 ${PORT} 已被占用`);
+    console.error('\n可能的原因:');
+    console.error('  1. 已有GUI服务器实例在运行');
+    console.error('  2. 其他程序使用了端口 8888');
+    console.error('\n解决方法:');
+    console.error('  方法1: 关闭旧实例');
+    console.error('    kill $(lsof -ti:8888)');
+    console.error('  方法2: 使用其他端口');
+    console.error('    编辑 vpn-gui-server.js，修改 PORT 值\n');
+    
+    // 不退出，而是尝试其他端口
+    const altPort = PORT + 1;
+    console.log(`⚡ 尝试使用备用端口 ${altPort}...`);
+    
+    server.listen(altPort, '127.0.0.1', () => {
+      console.log(`
+╔═══════════════════════════════════════════════════════════╗
+║                                                           ║
+║   SoftEther VPN Client GUI Server                         ║
+║                                                           ║
+║   ⚠️  端口 ${PORT} 被占用，已自动切换到端口 ${altPort}                ║
+║   ✅ 服务器已启动: http://127.0.0.1:${altPort}                 ║
+║                                                           ║
+║   请在浏览器中打开上述地址访问图形化管理界面               ║
+║                                                           ║
+║   按 Ctrl+C 停止服务器                                    ║
+║                                                           ║
+╚═══════════════════════════════════════════════════════════╝
+      `);
+    });
   } else {
     console.error('服务器错误:', error);
+    process.exit(1);
   }
-  process.exit(1);
 });
 
 // 优雅退出
