@@ -419,13 +419,50 @@
               <th>主机名</th>
               <th>端口</th>
               <th>状态</th>
-              <th>操作</th>
+              <th style="min-width: 250px;">操作</th>
             </tr>
           </thead>
           <tbody id="accountList">
             <tr><td colspan="5" style="text-align: center; color: #999; padding: 2rem;">点击"刷新列表"加载数据</td></tr>
           </tbody>
         </table>
+      </div>
+    </div>
+
+    <!-- 编辑连接对话框 -->
+    <div id="editAccountModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+      <div style="background: white; border-radius: 12px; padding: 2rem; max-width: 600px; width: 90%; max-height: 90vh; overflow-y: auto;">
+        <h2 style="margin-bottom: 1.5rem; color: #333;">✏️ 编辑 VPN 连接</h2>
+        
+        <input type="hidden" id="editAccountName">
+        
+        <div class="form-group">
+          <label class="form-label">连接名称</label>
+          <input type="text" id="editAccountDisplayName" class="form-input" readonly style="background: #f3f4f6;">
+        </div>
+        
+        <hr style="margin: 1.5rem 0; border: none; border-top: 1px solid #e5e7eb;">
+        
+        <h3 style="margin-bottom: 1rem; color: #333; font-size: 16px;">🔐 修改认证信息</h3>
+        
+        <div class="form-group">
+          <label class="form-label">用户名</label>
+          <input type="text" id="editUsername" class="form-input" placeholder="输入新用户名">
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">新密码</label>
+          <input type="password" id="editPassword" class="form-input" placeholder="输入新密码（留空则不修改）">
+        </div>
+        
+        <div class="alert alert-info" style="margin-top: 1rem;">
+          <strong>提示:</strong> 只需填写要修改的字段，留空的字段不会更改。
+        </div>
+        
+        <div class="btn-group" style="margin-top: 1.5rem;">
+          <button class="btn btn-success" onclick="saveAccountChanges()">💾 保存修改</button>
+          <button class="btn btn-secondary" onclick="closeEditAccount()">❌ 取消</button>
+        </div>
       </div>
     </div>
 
@@ -679,24 +716,190 @@
           <td>443</td>
           <td><span class="badge badge-success">已连接</span></td>
           <td>
-            <button class="btn btn-sm btn-success" onclick="connectAccount('MyVPN')">连接</button>
-            <button class="btn btn-sm btn-warning" onclick="disconnectAccount('MyVPN')">断开</button>
-            <button class="btn btn-sm btn-danger" onclick="deleteAccount('MyVPN')">删除</button>
+            <button class="btn btn-sm btn-primary" onclick="editAccount('MyVPN')">✏️ 编辑</button>
+            <button class="btn btn-sm btn-success" onclick="connectAccount('MyVPN')">▶️ 连接</button>
+            <button class="btn btn-sm btn-warning" onclick="disconnectAccount('MyVPN')">⏹️ 断开</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteAccount('MyVPN')">🗑️ 删除</button>
           </td>
         </tr>
       `;
       document.getElementById('activeConnections').textContent = '1';
     }
+    
+    function editAccount(name) {
+      document.getElementById('editAccountName').value = name;
+      document.getElementById('editAccountDisplayName').value = name;
+      document.getElementById('editUsername').value = '';
+      document.getElementById('editPassword').value = '';
+      document.getElementById('editAccountModal').style.display = 'flex';
+    }
+    
+    function closeEditAccount() {
+      document.getElementById('editAccountModal').style.display = 'none';
+    }
+    
+    async function saveAccountChanges() {
+      const name = document.getElementById('editAccountName').value;
+      const username = document.getElementById('editUsername').value.trim();
+      const password = document.getElementById('editPassword').value.trim();
+      
+      if (username) {
+        await executeCommand(`./vpncmd /CLIENT /CMD AccountUsernameSet "${name}" ${username}`);
+        addLog(`更新连接 "${name}" 的用户名`, '用户名已更新');
+      }
+      
+      if (password) {
+        await executeCommand(`./vpncmd /CLIENT /CMD AccountPasswordSet "${name}"`);
+        addLog(`更新连接 "${name}" 的密码`, '请在弹出的交互中输入新密码');
+      }
+      
+      if (!username && !password) {
+        alert('没有修改任何内容');
+        return;
+      }
+      
+      alert('修改已保存！');
+      closeEditAccount();
+    }
+
+    <!-- 创建连接对话框 -->
+    <div id="createAccountModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+      <div style="background: white; border-radius: 12px; padding: 2rem; max-width: 600px; width: 90%; max-height: 90vh; overflow-y: auto;">
+        <h2 style="margin-bottom: 1.5rem; color: #333;">➕ 新建 VPN 连接</h2>
+        
+        <div class="form-group">
+          <label class="form-label">连接名称 *</label>
+          <input type="text" id="accountName" class="form-input" placeholder="例如: MyVPN">
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">服务器地址 *</label>
+          <input type="text" id="accountHost" class="form-input" placeholder="vpn.example.com 或 IP地址">
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">端口号</label>
+          <input type="number" id="accountPort" class="form-input" value="443" placeholder="默认: 443">
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">虚拟HUB名称</label>
+          <input type="text" id="accountHub" class="form-input" value="DEFAULT" placeholder="默认: DEFAULT">
+        </div>
+        
+        <hr style="margin: 1.5rem 0; border: none; border-top: 1px solid #e5e7eb;">
+        
+        <h3 style="margin-bottom: 1rem; color: #333; font-size: 16px;">🔐 认证设置</h3>
+        
+        <div class="form-group">
+          <label class="form-label">认证类型</label>
+          <select id="authType" class="form-select" onchange="toggleAuthFields()">
+            <option value="password">密码认证</option>
+            <option value="anonymous">匿名认证</option>
+          </select>
+        </div>
+        
+        <div id="usernameField" class="form-group">
+          <label class="form-label">用户名</label>
+          <input type="text" id="accountUsername" class="form-input" placeholder="输入用户名">
+        </div>
+        
+        <div id="passwordField" class="form-group">
+          <label class="form-label">密码</label>
+          <input type="password" id="accountPassword" class="form-input" placeholder="输入密码">
+        </div>
+        
+        <div class="alert alert-warning" style="margin-top: 1rem;">
+          <strong>提示:</strong> 带 * 的为必填项。其他选项可以在创建后修改。
+        </div>
+        
+        <div class="btn-group" style="margin-top: 1.5rem;">
+          <button class="btn btn-success" onclick="createAccount()">✅ 创建连接</button>
+          <button class="btn btn-secondary" onclick="closeCreateAccount()">❌ 取消</button>
+        </div>
+      </div>
+    </div>
 
     function showCreateAccount() {
-      const name = prompt('请输入连接名称:');
-      if (name) {
-        const host = prompt('请输入服务器地址:');
-        if (host) {
-          executeCommand(`./vpncmd /CLIENT /CMD AccountCreate "${name}" /SERVER:${host} /HUB:DEFAULT`);
-          setTimeout(refreshAccounts, 1000);
-        }
+      document.getElementById('createAccountModal').style.display = 'flex';
+      document.getElementById('accountName').focus();
+    }
+    
+    function closeCreateAccount() {
+      document.getElementById('createAccountModal').style.display = 'none';
+      // 清空表单
+      document.getElementById('accountName').value = '';
+      document.getElementById('accountHost').value = '';
+      document.getElementById('accountPort').value = '443';
+      document.getElementById('accountHub').value = 'DEFAULT';
+      document.getElementById('accountUsername').value = '';
+      document.getElementById('accountPassword').value = '';
+      document.getElementById('authType').value = 'password';
+      toggleAuthFields();
+    }
+    
+    function toggleAuthFields() {
+      const authType = document.getElementById('authType').value;
+      const usernameField = document.getElementById('usernameField');
+      const passwordField = document.getElementById('passwordField');
+      
+      if (authType === 'anonymous') {
+        usernameField.style.display = 'none';
+        passwordField.style.display = 'none';
+      } else {
+        usernameField.style.display = 'block';
+        passwordField.style.display = 'block';
       }
+    }
+    
+    async function createAccount() {
+      const name = document.getElementById('accountName').value.trim();
+      const host = document.getElementById('accountHost').value.trim();
+      const port = document.getElementById('accountPort').value.trim();
+      const hub = document.getElementById('accountHub').value.trim();
+      const username = document.getElementById('accountUsername').value.trim();
+      const password = document.getElementById('accountPassword').value.trim();
+      const authType = document.getElementById('authType').value;
+      
+      // 验证必填字段
+      if (!name) {
+        alert('请输入连接名称');
+        return;
+      }
+      
+      if (!host) {
+        alert('请输入服务器地址');
+        return;
+      }
+      
+      // 构建 AccountCreate 命令
+      let cmd = `./vpncmd /CLIENT /CMD AccountCreate "${name}" /SERVER:${host}:${port} /HUB:${hub}`;
+      
+      // 执行创建命令
+      await executeCommand(cmd);
+      
+      // 设置用户名（如果不是匿名）
+      if (authType === 'password' && username) {
+        await executeCommand(`./vpncmd /CLIENT /CMD AccountUsernameSet "${name}" ${username}`);
+      }
+      
+      // 设置密码（如果提供了密码）
+      if (authType === 'password' && password) {
+        await executeCommand(`./vpncmd /CLIENT /CMD AccountPasswordSet "${name}"`);
+        addLog(`为连接 "${name}" 设置密码`, '请在弹出的交互中输入密码，或稍后手动设置');
+      }
+      
+      // 设置认证类型
+      if (authType === 'anonymous') {
+        await executeCommand(`./vpncmd /CLIENT /CMD AccountAnonymousSet "${name}"`);
+      } else {
+        await executeCommand(`./vpncmd /CLIENT /CMD AccountPasswordSet "${name}"`);
+      }
+      
+      alert(`连接 "${name}" 创建成功！\n\n下一步:\n1. 如果需要，设置密码\n2. 点击"连接"按钮开始连接`);
+      
+      closeCreateAccount();
+      setTimeout(refreshAccounts, 1000);
     }
 
     async function connectAccount(name) {
