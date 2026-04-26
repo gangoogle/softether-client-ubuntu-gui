@@ -761,65 +761,7 @@
       alert('修改已保存！');
       closeEditAccount();
     }
-
-    <!-- 创建连接对话框 -->
-    <div id="createAccountModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
-      <div style="background: white; border-radius: 12px; padding: 2rem; max-width: 600px; width: 90%; max-height: 90vh; overflow-y: auto;">
-        <h2 style="margin-bottom: 1.5rem; color: #333;">➕ 新建 VPN 连接</h2>
-        
-        <div class="form-group">
-          <label class="form-label">连接名称 *</label>
-          <input type="text" id="accountName" class="form-input" placeholder="例如: MyVPN">
-        </div>
-        
-        <div class="form-group">
-          <label class="form-label">服务器地址 *</label>
-          <input type="text" id="accountHost" class="form-input" placeholder="vpn.example.com 或 IP地址">
-        </div>
-        
-        <div class="form-group">
-          <label class="form-label">端口号</label>
-          <input type="number" id="accountPort" class="form-input" value="443" placeholder="默认: 443">
-        </div>
-        
-        <div class="form-group">
-          <label class="form-label">虚拟HUB名称</label>
-          <input type="text" id="accountHub" class="form-input" value="DEFAULT" placeholder="默认: DEFAULT">
-        </div>
-        
-        <hr style="margin: 1.5rem 0; border: none; border-top: 1px solid #e5e7eb;">
-        
-        <h3 style="margin-bottom: 1rem; color: #333; font-size: 16px;">🔐 认证设置</h3>
-        
-        <div class="form-group">
-          <label class="form-label">认证类型</label>
-          <select id="authType" class="form-select" onchange="toggleAuthFields()">
-            <option value="password">密码认证</option>
-            <option value="anonymous">匿名认证</option>
-          </select>
-        </div>
-        
-        <div id="usernameField" class="form-group">
-          <label class="form-label">用户名</label>
-          <input type="text" id="accountUsername" class="form-input" placeholder="输入用户名">
-        </div>
-        
-        <div id="passwordField" class="form-group">
-          <label class="form-label">密码</label>
-          <input type="password" id="accountPassword" class="form-input" placeholder="输入密码">
-        </div>
-        
-        <div class="alert alert-warning" style="margin-top: 1rem;">
-          <strong>提示:</strong> 带 * 的为必填项。其他选项可以在创建后修改。
-        </div>
-        
-        <div class="btn-group" style="margin-top: 1.5rem;">
-          <button class="btn btn-success" onclick="createAccount()">✅ 创建连接</button>
-          <button class="btn btn-secondary" onclick="closeCreateAccount()">❌ 取消</button>
-        </div>
-      </div>
-    </div>
-
+    
     function showCreateAccount() {
       document.getElementById('createAccountModal').style.display = 'flex';
       document.getElementById('accountName').focus();
